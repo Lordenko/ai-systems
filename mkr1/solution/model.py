@@ -2,31 +2,13 @@
 
 import time
 
-from PIL import Image, ImageOps
-
+from image_prep import cropped, prepare
 from receipts import PROMPT
-
-try:  # фото з iPhone бувають у HEIC
-    from pillow_heif import register_heif_opener
-
-    register_heif_opener()
-except ImportError:
-    pass
 
 DEFAULT_MODEL = "Qwen/Qwen3-VL-8B-Instruct"
 MAX_PIXELS = 2_000_000
 MAX_NEW_TOKENS = 3000
 MAX_SECONDS = 180
-
-
-def load_image(path, max_pixels=MAX_PIXELS):
-    """Відкриває фото, повертає за EXIF і зменшує до max_pixels."""
-    image = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-    scale = (max_pixels / (image.width * image.height)) ** 0.5
-    if scale < 1:
-        size = (round(image.width * scale), round(image.height * scale))
-        image = image.resize(size, Image.Resampling.LANCZOS)
-    return image
 
 
 class VisionExtractor:
@@ -60,9 +42,13 @@ class VisionExtractor:
             quantization_config=quantization,
         ).eval()
 
-    def __call__(self, path):
+    def is_sideways(self, path):
+        image = cropped(path)
+        return image.width > image.height
+
+    def __call__(self, path, flip=False):
         """Повертає (текст відповіді, секунди генерації)."""
-        image = load_image(path, self.max_pixels)
+        image, _ = prepare(path, self.max_pixels, flip)
         messages = [
             {
                 "role": "user",
