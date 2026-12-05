@@ -1,0 +1,98 @@
+{
+  "photo_1_2026-12-05_23-04-14.jpg": {
+    "seconds": 80.8,
+    "date": "",
+    "store": "Aldi Sud",
+    "total": 2.08,
+    "items": [
+      {
+        "name": "Kartenzahlung",
+        "qty": 1,
+        "sum": 2.08,
+        "category": "Овочі та фрукти"
+      },
+      {
+        "name": "-",
+        "qty": 1,
+        "sum": null,
+        "category": "Молочне та яйця"
+      }
+    ],
+    "finished_at": "2026-12-05T22:26:38.414Z"
+  },
+  "photo_6_2026-12-05_23-04-14.jpg": {
+    "seconds": 167.2,
+    "date": "2026-10-30",
+    "store": "Aldi Sud",
+    "total": 4.13,
+    "items": [
+      {
+        "name": "Buttertoast",
+        "qty": 1,
+        "sum": 0.89,
+        "category": "Хліб та випічка"
+      },
+      {
+        "name": "Miwa med.",
+        "qty": 6,
+        "sum": 3.24,
+        "category": "Напої"
+      }
+    ],
+    "finished_at": "2026-12-05T22:30:31.828Z"
+  },
+  "photo_2_2026-12-05_23-04-14.jpg": {
+    "seconds": 76,
+    "date": "2026-10-21",
+    "store": "Aldu Sud",
+    "total": 2.08,
+    "items": [
+      {
+        "name": "Waizen-Sandwich",
+        "qty": 1,
+        "sum": 1.19,
+        "category": "Хліб та випічка"
+      },
+      {
+        "name": "Gruner Tea",
+        "qty": 1,
+        "sum": 0.89,
+        "category": "Напої"
+      }
+    ],
+    "finished_at": "2026-12-05T22:31:49.355Z"
+  },
+  "photo_3_2026-12-05_23-04-14.jpg": {
+    "seconds": 135.1,
+    "date": "2026-10-28",
+    "store": "Aldi Sud",
+    "total": 11.41,
+    "items": [
+      {
+        "name": "Bio Reis 1kg",
+        "qty": 1,
+        "sum": 2.35,
+        "category": "Інше"
+      },
+      {
+        "name": "Tortilla Chips",
+        "qty": 1,
+        "sum": 1.19,
+        "category": "Солодощі та снеки"
+      },
+      {
+        "name": "Bio Gemusepfanne",
+        "qty": 1,
+        "sum": 1.19,
+        "category": "Овочі та фрукти"
+      },
+      {
+        "name": "Eier BodenH. 1Ber",
+        "qty": 1,
+        "sum": 4.19,
+        "category": "Молочне та яйця"
+      }
+    ],
+    "finished_at": "2026-12-05T22:34:05.387Z"
+  }
+}
