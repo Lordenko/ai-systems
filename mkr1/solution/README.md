@@ -8,7 +8,7 @@
 1. Відкрийте [receipts_app.ipynb у Colab](https://colab.research.google.com/github/Lordenko/ai-systems/blob/main/mkr1/solution/receipts_app.ipynb).
 2. Runtime → Change runtime type → **T4 GPU**.
 3. Покладіть фото чеків у `MyDrive/ai_systems/mkr1/receipts/` на Google Drive.
-4. Для порівняння «до / після» покладіть `manual_entry.json` у `MyDrive/ai_systems/mkr1/`.
+4. Замір «до» й еталон ноутбук бере з `mkr1/evidence/`.
    Щоб лише запустити застосунок на своїх чеках, виконайте клітинки розділу 1, імпорти, клітинку з `extractor = VisionExtractor(...)` (задавши `MODEL_NAME`) і розділ 4.
 5. Run all, у розділі 4 введіть пароль і відкрийте посилання `*.gradio.live` (користувач `me`).
 

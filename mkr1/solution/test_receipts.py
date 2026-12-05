@@ -138,9 +138,15 @@ def test_score_against_reference():
     assert result["сума чека вірна"] == 1.0
 
 
-def test_manual_timing():
-    timing = manual_timing({"a.jpg": {"seconds": 100.0, "items": [item("A", 1.0)] * 4}})
-    assert timing["час на позицію, с"] == 25.0 and timing["ручних дій на чек"] == 19.0
+def test_manual_timing_skips_excluded_and_counts_printed_positions():
+    manual = {
+        "trial.jpg": {"seconds": 5.0, "total": 1.0, "items": [item("A", 1.0)]},
+        "a.jpg": {"seconds": 100.0, "total": 5.0, "items": [item("A", 1.0)] * 4},
+    }
+    notes = {"trial.jpg": {"exclude": "проба"}, "a.jpg": {"positions": 5}}
+    timing = manual_timing(manual, notes)
+    assert timing["чеків"] == 1 and timing["час на позицію, с"] == 20.0
+    assert timing["ручних дій на чек"] == 23.0 and timing["чеків із невірною сумою позицій"] == 1
 
 
 def test_deposit_return_is_not_flagged():

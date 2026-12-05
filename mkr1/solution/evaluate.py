@@ -88,16 +88,29 @@ def aggregate(table):
     }
 
 
-def manual_timing(manual):
-    """Замір «до» з manual_entry.json: лише те, що людина справді засікла."""
-    seconds = [entry["seconds"] for entry in manual.values()]
-    items = sum(len(entry["items"]) for entry in manual.values())
+def manual_timing(manual, notes):
+    """Замір «до» з manual_entry.json.
+
+    notes каже, скільки позицій надруковано на кожному засіченому чеку, і які записи
+    не є замірами. Ділимо на надруковані позиції, а не на вписані: так пропущений
+    рядок не збільшує «ручний час на позицію» й не завищує економію.
+    """
+    seconds, positions, wrong_total = [], 0, 0
+    for name, entry in manual.items():
+        if "exclude" in notes[name]:
+            continue
+        seconds.append(entry["seconds"])
+        positions += notes[name]["positions"]
+        wrong_total += not total_matches(
+            [{"sum": item["sum"]} for item in entry["items"]], entry["total"]
+        )
     return {
         "чеків": len(seconds),
-        "позицій": items,
+        "позицій": positions,
         "медіана часу на чек, с": float(pd.Series(seconds).median()),
-        "час на позицію, с": round(sum(seconds) / items, 1),
-        "ручних дій на чек": round(4 * items / len(seconds) + 3, 1),
+        "час на позицію, с": round(sum(seconds) / positions, 1),
+        "ручних дій на чек": round(4 * positions / len(seconds) + 3, 1),
+        "чеків із невірною сумою позицій": wrong_total,
     }
 
 
