@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Картки з конспекту</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Картки з конспекту</h1>
+      <p>Вставте нотатки з пари — локальна модель складе картки для повторення. Текст не залишає ваш компʼютер.</p>
+    </header>
+
+    <section id="input-section">
+      <label for="notes">Конспект</label>
+      <textarea id="notes" rows="10" placeholder="Вставте текст конспекту або відкрийте файл .txt / .md"></textarea>
+      <div class="row">
+        <label class="file">Відкрити файл<input type="file" id="file" accept=".txt,.md,text/plain,text/markdown"></label>
+        <label>Карток <input type="number" id="count" min="1" max="30" value="8"></label>
+        <span id="chars" class="muted"></span>
+        <span class="spacer"></span>
+        <button id="generate" class="primary">Створити картки</button>
+        <button id="stop" hidden>Зупинити</button>
+      </div>
+      <details>
+        <summary>Налаштування сервера</summary>
+        <div class="row">
+          <label>Адреса API <input type="text" id="baseUrl" value="http://localhost:11434/v1"></label>
+          <label>Модель <input type="text" id="model" value="qwen3-cards"></label>
+        </div>
+      </details>
+    </section>
+
+    <p id="status" role="status" hidden><span class="spinner"></span><span id="status-text"></span></p>
+    <div id="error" role="alert" hidden></div>
+    <ul id="warnings"></ul>
+
+    <section id="result" hidden>
+      <div class="row">
+        <h2 id="result-title">Картки</h2>
+        <span class="spacer"></span>
+        <button id="study">Повторювати</button>
+        <button id="export-tsv">Експорт для Anki</button>
+        <button id="export-json">Експорт JSON</button>
+      </div>
+      <ol id="cards"></ol>
+    </section>
+
+    <section id="study-section" hidden>
+      <p id="progress" class="muted"></p>
+      <button id="flashcard" aria-live="polite"></button>
+      <div class="row center">
+        <button id="again">Повторити ще</button>
+        <button id="known" class="primary">Знаю</button>
+        <button id="exit-study">До списку</button>
+      </div>
+      <p class="muted center">Пробіл — перевернути, 1 — повторити ще, 2 — знаю</p>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
