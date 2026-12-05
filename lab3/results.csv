@@ -1,0 +1,21 @@
+name,n_layers,params,val_loss,best_iter,last_val_loss,minutes,perplexity,section,setting,accuracy,f1_macro,coverage,accuracy_answered,ms_per_example
+minigpt_v1,4.0,4912000,4.1061035966873165,7999.0,4.1061035966873165,8.348937880992889,60.70970662236423,3. mini-GPT,,,,,,
+minigpt_v2,8.0,5703552,3.954987180233002,7999.0,3.954987180233002,12.010144635041554,52.19502481208607,3. mini-GPT,,,,,,
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli,,278811651,,,,,,5. zero-shot,за замовчуванням,0.7,0.6967032967032967,1.0,0.7,108.02521800001159
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli,,278811651,,,,,,5. zero-shot,український шаблон,0.6,0.5844017094017093,1.0,0.6,107.82697620002182
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli,,278811651,,,,,,5. zero-shot,розгорнуті мітки,0.6,0.5518207282913166,1.0,0.6,133.88874295001187
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli,,278811651,,,,,,5. zero-shot,multi_label=True,0.65,0.6496753246753246,1.0,0.65,138.77327440000045
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli,,278811651,,,,,,5. zero-shot,поріг 0.5,0.5,0.5555555555555556,0.75,0.6666666666666666,111.94890444999146
+MoritzLaurer/mDeBERTa-v3-base-mnli-xnli,,278811651,,,,,,5. zero-shot,укр. шаблон + розгорнуті мітки,0.55,0.4460227272727273,1.0,0.55,108.73304665001342
+joeddav/xlm-roberta-large-xnli,,559893507,,,,,,5. zero-shot,за замовчуванням,0.45,0.44662004662004656,1.0,0.45,74.94856314997378
+joeddav/xlm-roberta-large-xnli,,559893507,,,,,,5. zero-shot,український шаблон,0.6,0.5630952380952381,1.0,0.6,72.14702045002923
+joeddav/xlm-roberta-large-xnli,,559893507,,,,,,5. zero-shot,розгорнуті мітки,0.65,0.5845588235294118,1.0,0.65,71.00538409999899
+joeddav/xlm-roberta-large-xnli,,559893507,,,,,,5. zero-shot,multi_label=True,0.7,0.7056818181818182,1.0,0.7,71.22226969995609
+joeddav/xlm-roberta-large-xnli,,559893507,,,,,,5. zero-shot,поріг 0.5,0.45,0.49999999999999994,0.75,0.6,74.90995839998504
+joeddav/xlm-roberta-large-xnli,,559893507,,,,,,5. zero-shot,укр. шаблон + розгорнуті мітки,0.65,0.5784722222222223,1.0,0.65,72.44050590002189
+MoritzLaurer/bge-m3-zeroshot-v2.0,,567756802,,,,,,5. zero-shot,за замовчуванням,0.9,0.8958333333333334,1.0,0.9,72.49427415003993
+MoritzLaurer/bge-m3-zeroshot-v2.0,,567756802,,,,,,5. zero-shot,український шаблон,0.9,0.8920454545454546,1.0,0.9,74.41199029999552
+MoritzLaurer/bge-m3-zeroshot-v2.0,,567756802,,,,,,5. zero-shot,розгорнуті мітки,0.9,0.8920454545454546,1.0,0.9,86.15612364997105
+MoritzLaurer/bge-m3-zeroshot-v2.0,,567756802,,,,,,5. zero-shot,multi_label=True,0.9,0.8958333333333334,1.0,0.9,101.10254394999174
+MoritzLaurer/bge-m3-zeroshot-v2.0,,567756802,,,,,,5. zero-shot,поріг 0.5,0.85,0.9097222222222222,0.85,1.0,96.33656914998028
+MoritzLaurer/bge-m3-zeroshot-v2.0,,567756802,,,,,,5. zero-shot,укр. шаблон + розгорнуті мітки,1.0,1.0,1.0,1.0,74.24242595002397
