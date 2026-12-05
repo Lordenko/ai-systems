@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Замір «до»: ручне перенесення чеків</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font: 15px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; color: #1c1c1c; background: #fafafa; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  button { font: inherit; padding: 6px 14px; cursor: pointer; }
+  button.primary { background: #1f6feb; color: #fff; border: 1px solid #1f6feb; border-radius: 4px; }
+  input, select { font: inherit; padding: 4px 6px; }
+  .hidden { display: none !important; }
+  #work { display: grid; grid-template-columns: minmax(260px, 2fr) 3fr; gap: 16px; height: calc(100vh - 110px); }
+  #photo-box { overflow: auto; border: 1px solid #ccc; background: #fff; }
+  #photo { width: 100%; display: block; }
+  #form-box { overflow: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 2px 3px; }
+  td.name { width: 100%; }
+  td.name input { width: 100%; min-width: 220px; }
+  td.num input { width: 80px; }
+  .bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+  #timer { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 18px; }
+  .muted { color: #666; }
+</style>
+</head>
+<body>
+<h1>Замір «до»: переносимо чек у таблицю вручну</h1>
+
+<section id="setup">
+  <p>Мета: зафіксувати, скільки часу йде на чек без AI. Зробіть це <b>до</b> того, як побачите результат моделі на цих чеках.</p>
+  <ol>
+    <li>Оберіть <b>всі</b> фото чеків (Ctrl+A у вікні вибору). Сторінка сама візьме 10 з них за фіксованим випадковим порядком.</li>
+    <li>Для кожного натисніть «Почати чек», перепишіть усі позиції так, як зазвичай, і натисніть «Готово».</li>
+    <li>«Сума» — скільки реально заплачено за позицію (зі знижкою). Enter у рядку додає наступний.</li>
+    <li>Наприкінці натисніть «Зберегти manual_entry.json». Фото нікуди не відправляються.</li>
+  </ol>
+  <p><input type="file" id="files" accept="image/*" multiple></p>
+  <p id="selection" class="muted"></p>
+</section>
+
+<section id="session" class="hidden">
+  <div class="bar">
+    <span id="progress"></span>
+    <span id="timer">0 с</span>
+    <button id="start" class="primary">Почати чек</button>
+    <button id="pause" class="hidden">Пауза</button>
+    <button id="done" class="primary hidden">Готово</button>
+    <button id="export">Зберегти manual_entry.json</button>
+  </div>
+  <div id="work" class="hidden">
+    <div id="photo-box"><img id="photo" alt="фото чека"></div>
+    <div id="form-box">
+      <div class="bar">
+        <label>Дата <input id="date" type="date"></label>
+        <label>Магазин <input id="store" size="14"></label>
+        <label>Сума чека <input id="total" size="8" inputmode="decimal"></label>
+      </div>
+      <table>
+        <thead><tr><th>Назва товару</th><th>К-сть</th><th>Сума, грн</th><th>Категорія</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p><button id="add">Додати рядок</button></p>
+    </div>
+  </div>
+</section>
+
+<script>
+// Список має збігатися з categories.json (перевіряється тестом).
+const CATEGORIES = [
+  "Молочне та яйця",
+  "М'ясо та риба",
+  "Овочі та фрукти",
+  "Хліб та випічка",
+  "Бакалія та соуси",
+  "Солодощі та снеки",
+  "Напої",
+  "Алкоголь і тютюн",
+  "Готова їжа та заморожене",
+  "Побут і гігієна",
+  "Інше"
+];
+const SAMPLE_SIZE = 10;
+const SEED = 42;
+const STORAGE_KEY = "mkr1-manual-entry";
+
+const $ = (id) => document.getElementById(id);
+let files = [];
+let results = load();
+let current = null;
+let startedAt = null;
+let accumulated = 0;
+let ticker = null;
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+
+function persist() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(results)); } catch { /* приватний режим */ }
+}
+
+// Детермінований генератор (mulberry32): та сама вибірка при кожному запуску.
+function random(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function sample(list) {
+  const items = [...list].sort((a, b) => a.name.localeCompare(b.name, "en"));
+  const next = random(SEED);
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items.slice(0, SAMPLE_SIZE);
+}
+
+function elapsed() {
+  return accumulated + (startedAt === null ? 0 : (performance.now() - startedAt) / 1000);
+}
+
+function showTimer() { $("timer").textContent = `${Math.round(elapsed())} с`; }
+
+function addRow(focus) {
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td class="name"><input data-field="name"></td>
+    <td class="num"><input data-field="qty" value="1" inputmode="decimal"></td>
+    <td class="num"><input data-field="sum" inputmode="decimal"></td>
+    <td><select data-field="category"><option value=""></option></select></td>`;
+  const select = row.querySelector("select");
+  for (const category of CATEGORIES) select.add(new Option(category, category));
+  row.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") { event.preventDefault(); addRow(true); }
+  });
+  $("rows").appendChild(row);
+  if (focus) row.querySelector("input").focus();
+}
+
+function number(text) {
+  const value = Number(String(text).replace(",", ".").trim());
+  return text.trim() === "" || Number.isNaN(value) ? null : value;
+}
+
+function readRows() {
+  return [...$("rows").children].map((row) => {
+    const get = (field) => row.querySelector(`[data-field="${field}"]`).value;
+    return { name: get("name").trim(), qty: number(get("qty")), sum: number(get("sum")), category: get("category") };
+  }).filter((item) => item.name !== "" || item.sum !== null);
+}
+
+function nextPending() { return files.find((file) => !results[file.name]); }
+
+function render() {
+  const done = files.filter((file) => results[file.name]).length;
+  $("progress").textContent = `Готово ${done} з ${files.length}`;
+  current = nextPending();
+  $("work").classList.add("hidden");
+  $("pause").classList.add("hidden");
+  $("done").classList.add("hidden");
+  $("start").classList.toggle("hidden", !current);
+  if (!current) $("progress").textContent += " — усе, збережіть файл";
+}
+
+$("files").addEventListener("change", (event) => {
+  files = sample(event.target.files);
+  $("selection").textContent = "Вибірка: " + files.map((file) => file.name).join(", ");
+  $("session").classList.toggle("hidden", files.length === 0);
+  render();
+});
+
+$("start").addEventListener("click", () => {
+  $("rows").innerHTML = "";
+  for (const id of ["date", "store", "total"]) $(id).value = "";
+  URL.revokeObjectURL($("photo").src);
+  $("photo").src = URL.createObjectURL(current);
+  $("work").classList.remove("hidden");
+  $("start").classList.add("hidden");
+  $("pause").classList.remove("hidden");
+  $("done").classList.remove("hidden");
+  $("pause").textContent = "Пауза";
+  accumulated = 0;
+  startedAt = performance.now();
+  ticker = setInterval(showTimer, 500);
+  addRow(false);
+  $("date").focus();
+});
+
+$("pause").addEventListener("click", () => {
+  const paused = startedAt === null;
+  if (paused) { startedAt = performance.now(); } else { accumulated = elapsed(); startedAt = null; }
+  $("pause").textContent = paused ? "Пауза" : "Продовжити";
+  $("work").classList.toggle("hidden", !paused);
+});
+
+$("done").addEventListener("click", () => {
+  const items = readRows();
+  if (items.length === 0 || number($("total").value) === null) {
+    alert("Потрібні хоча б одна позиція і сума чека.");
+    return;
+  }
+  const seconds = Math.round(elapsed() * 10) / 10;
+  clearInterval(ticker);
+  startedAt = null;
+  results[current.name] = {
+    seconds,
+    date: $("date").value,
+    store: $("store").value.trim(),
+    total: number($("total").value),
+    items,
+    finished_at: new Date().toISOString()
+  };
+  persist();
+  render();
+});
+
+$("add").addEventListener("click", () => addRow(true));
+
+$("export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(results, null, 2)], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "manual_entry.json";
+  link.click();
+  URL.revokeObjectURL(link.href);
+});
+
+window.addEventListener("beforeunload", (event) => {
+  if (startedAt !== null) event.preventDefault();
+});
+</script>
+</body>
+</html>
