@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from receipts import match_by_sum, parse_output, read_rows, to_number, total_matches
+from receipts import match_by_sum, read_rows, recognize, to_number, total_matches
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 
@@ -18,11 +18,7 @@ def run_batch(extractor, paths, output_path=None):
     """Розпізнає фото без участі людини; повертає {файл: результат} і пише JSON."""
     predictions = {}
     for number, path in enumerate(paths, start=1):
-        answer, seconds = extractor(path)
-        try:
-            receipt, error = parse_output(answer), ""
-        except ValueError as problem:
-            receipt, error = None, str(problem)
+        receipt, answer, seconds, error = recognize(extractor, path)
         predictions[path.name] = {
             "seconds": round(seconds, 1),
             "receipt": receipt,
@@ -71,7 +67,6 @@ def score(predictions, reference):
                 and abs(receipt["total"] - truth["total"]) < 0.005,
                 "перевірка_суми_пройдена": total_matches(receipt["items"], receipt["total"]),
                 "секунд_моделі": predictions[name]["seconds"],
-                "секунд_вручну": truth["seconds"],
             }
         )
     return pd.DataFrame(rows)
@@ -90,8 +85,19 @@ def aggregate(table):
         "сума чека вірна": round(table["сума_чека_вірна"].mean(), 3),
         "перевірка суми пройдена": round(table["перевірка_суми_пройдена"].mean(), 3),
         "медіана часу моделі, с": float(table["секунд_моделі"].median()),
-        "медіана ручного часу, с": float(table["секунд_вручну"].median()),
-        "ручний час на позицію, с": round(table["секунд_вручну"].sum() / reference, 1),
+    }
+
+
+def manual_timing(manual):
+    """Замір «до» з manual_entry.json: лише те, що людина справді засікла."""
+    seconds = [entry["seconds"] for entry in manual.values()]
+    items = sum(len(entry["items"]) for entry in manual.values())
+    return {
+        "чеків": len(seconds),
+        "позицій": items,
+        "медіана часу на чек, с": float(pd.Series(seconds).median()),
+        "час на позицію, с": round(sum(seconds) / items, 1),
+        "ручних дій на чек": round(4 * items / len(seconds) + 3, 1),
     }
 
 

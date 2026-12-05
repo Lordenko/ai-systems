@@ -9,6 +9,7 @@ import pytest
 from app import MockExtractor, frame_to_items, full_category, items_to_frame, summary
 from evaluate import (
     aggregate,
+    manual_timing,
     mismatches,
     saved_against_reference,
     score,
@@ -17,11 +18,15 @@ from evaluate import (
 from receipts import (
     CATEGORIES,
     CategoryMemory,
+    DEPOSIT,
     count_edits,
+    find_duplicate,
     log_run,
     match_by_sum,
     normalize_date,
     parse_output,
+    recognize,
+    row_warning,
     save_receipt,
     to_number,
     total_matches,
@@ -51,6 +56,7 @@ def test_to_number(value, expected):
 def test_normalize_date():
     assert normalize_date("04.12.2026 18:22") == "2026-12-04"
     assert normalize_date("2026-12-04") == "2026-12-04"
+    assert normalize_date("30.10.26 18:36") == "2026-10-30"
     assert normalize_date("вчора") == ""
 
 
@@ -99,7 +105,7 @@ def test_table_round_trip_and_validation():
     assert not errors and [row["sum"] for row in items] == [75.0, 28.9, 34.5]
     frame = items_to_frame(receipt["items"])
     frame.loc[0, "Категорія"] = "щось"
-    frame.loc[1, ["Назва", "Сума, грн"]] = ["", ""]  # так прибирають рядок
+    frame.loc[1, ["Назва", "Сума, €"]] = ["", ""]  # так прибирають рядок
     items, errors = frame_to_items(frame)
     assert len(items) == 2 and len(errors) == 1
 
@@ -122,7 +128,6 @@ def test_score_against_reference():
     predictions = {"a.jpg": {"seconds": 10.0, "receipt": parse_output(SAMPLE)}}
     reference = {
         "a.jpg": {
-            "seconds": 100.0,
             "total": 118.4,
             "items": [item("Молоко", 75.0), item("Хліб", 28.9, CATEGORIES[3]), item("Банани", 14.5)],
         }
@@ -131,7 +136,36 @@ def test_score_against_reference():
     assert result["повнота (recall) позицій"] == pytest.approx(0.667)
     assert result["категорії збіглися"] == 1.0
     assert result["сума чека вірна"] == 1.0
-    assert result["ручний час на позицію, с"] == 33.3
+
+
+def test_manual_timing():
+    timing = manual_timing({"a.jpg": {"seconds": 100.0, "items": [item("A", 1.0)] * 4}})
+    assert timing["час на позицію, с"] == 25.0 and timing["ручних дій на чек"] == 19.0
+
+
+def test_deposit_return_is_not_flagged():
+    assert row_warning(item("Leergut", -0.83, DEPOSIT)) == ""
+    assert row_warning(item("Milch", -0.83)) == "відʼємна сума"
+
+
+def test_duplicate_photo_of_saved_receipt(tmp_path):
+    save_receipt(tmp_path, "abc", {"date": "2026-10-21", "store": "A"}, [item("A", 1.19), item("B", 0.89)])
+    receipt = {"date": "2026-10-21", "total": 2.08}
+    assert find_duplicate(tmp_path, "other", receipt) == "abc"
+    assert find_duplicate(tmp_path, "abc", receipt) is None
+
+
+def test_sideways_receipt_gets_second_rotation():
+    class Sideways:
+        def is_sideways(self, path):
+            return True
+
+        def __call__(self, path, flip=False):
+            total = 138.40 if flip else 1.0
+            return SAMPLE.replace('"total": 118.4', f'"total": {total}'), 2.0
+
+    receipt, _, seconds, error = recognize(Sideways(), "x")
+    assert receipt["total"] == 138.4 and seconds == 4.0 and not error
 
 
 def test_usage_summary_counts_first_save_only(tmp_path):

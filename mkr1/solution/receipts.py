@@ -14,22 +14,25 @@ CATEGORIES = json.loads(
     (Path(__file__).parent / "categories.json").read_text(encoding="utf-8")
 )
 OTHER = "Інше"
-TOTAL_TOLERANCE = 0.10  # готівкові чеки округлюють до 10 копійок
+TOTAL_TOLERANCE = 0.005  # у Німеччині чеки не округлюють
 LINE_TOLERANCE = 0.05
+DEPOSIT = next(category for category in CATEGORIES if "Pfand" in category)
 
-PROMPT = """На фото — касовий чек українського магазину. Перепиши з нього дані.
+PROMPT = """На фото — касовий чек із магазину в Німеччині, суми в євро. Перепиши з нього дані.
 
 Поверни лише JSON без пояснень:
-{"store": "назва магазину", "date": "РРРР-ММ-ДД", "total": 0.00,
+{"store": "назва мережі", "date": "РРРР-ММ-ДД", "total": 0.00,
  "items": [{"name": "назва", "qty": 1, "price": 0.00, "sum": 0.00, "discount": 0.00, "category": "категорія"}]}
 
 Правила:
 - items — усі товари чека по порядку, жодного не пропускай і не вигадуй; однакові рядки чека лишай окремими позиціями.
-- name — назва, як надрукована.
-- qty — кількість або вага в кг; price — ціна за одиницю.
-- sum — вартість рядка до знижки, як надрукована.
-- discount — знижка саме на цю позицію додатним числом, 0 якщо її немає. Рядок «знижка» не є товаром.
-- total — підсумкова сума до сплати (СУМА, ДО СПЛАТИ, РАЗОМ). Це не готівка, не решта і не ПДВ.
+- name — назва, як надрукована, без артикулу на початку.
+- qty — кількість або вага в кг; price — ціна за одиницю. Рядок «2 Stk x 1,69», «6 x» чи «2 * 1,89» — це кількість і ціна сусіднього товару, а не окремий товар.
+- sum — вартість рядка, як надрукована в правому стовпці, разом зі знаком.
+- Pfand (застава за тару) — окрема позиція. Leergut і повернення тари мають відʼємну суму.
+- discount — знижка саме на цю позицію додатним числом, 0 якщо її немає. Рядок «Rabatt» не є товаром: це знижка на товар над ним.
+- total — сума до сплати (SUMME, Zu zahlen, ALDI PREIS). Це не податки (Netto, MwSt, Brutto) і не дані картки.
+- date — дата покупки; у чеку вона у форматі ДД.ММ.РР.
 - Якщо чогось не видно, постав null. Числа пиши з крапкою.
 - category — одна з: """ + "; ".join(CATEGORIES) + "."
 
@@ -46,7 +49,8 @@ def to_number(value):
 
 def normalize_date(value):
     """Повертає дату у форматі РРРР-ММ-ДД або порожній рядок."""
-    text = str(value or "").strip()
+    parts = str(value or "").split()
+    text = parts[0].rstrip(",") if parts else ""
     for fmt in ("%Y-%m-%d", "%d.%m.%Y", "%d-%m-%Y", "%d/%m/%Y", "%d.%m.%y"):
         try:
             return datetime.strptime(text[:10], fmt).strftime("%Y-%m-%d")
@@ -144,8 +148,10 @@ def row_warning(item):
     """Коротке пояснення, чому рядок варто звірити з фото."""
     if item.get("sum") is None:
         return "немає суми"
-    if item["sum"] <= 0:
-        return "сума ≤ 0"
+    if item["sum"] == 0:
+        return "нульова сума"
+    if item["sum"] < 0 and item.get("category") != DEPOSIT:
+        return "відʼємна сума"
     price, line, qty = item.get("price"), item.get("line"), item.get("qty")
     if price is not None and line is not None and qty is not None:
         if abs(price * qty - line) > LINE_TOLERANCE:
@@ -161,10 +167,49 @@ def receipt_warnings(receipt):
         warnings.append("Не знайдено суму чека: впишіть її, щоб спрацювала перевірка.")
     elif not total_matches(receipt["items"], receipt["total"]):
         difference = total_difference(receipt["items"], receipt["total"])
-        warnings.append(f"Сума позицій відрізняється від суми чека на {difference:+.2f} грн.")
+        warnings.append(f"Сума позицій відрізняється від суми чека на {difference:+.2f} €.")
     if not receipt["date"]:
         warnings.append("Не розпізнано дату.")
     return warnings
+
+
+def recognize(extractor, path):
+    """Розпізнає фото: (чек або None, відповідь моделі, секунди, опис помилки).
+
+    Чек, що лежав боком, міг бути повернутий не в той бік: якщо суми не сходяться,
+    пробуємо другий поворот і беремо його лише тоді, коли він кращий.
+    """
+    def attempt(**options):
+        answer, seconds = extractor(path, **options)
+        try:
+            return parse_output(answer), answer, seconds, ""
+        except ValueError as error:
+            return None, answer, seconds, str(error)
+
+    def passes(receipt):
+        return receipt is not None and total_matches(receipt["items"], receipt["total"])
+
+    first = attempt()
+    sideways = getattr(extractor, "is_sideways", None)
+    if passes(first[0]) or sideways is None or not sideways(path):
+        return first
+    second = attempt(flip=True)
+    seconds = first[2] + second[2]
+    best = second if passes(second[0]) or (first[0] is None and second[0] is not None) else first
+    return best[0], best[1], seconds, best[3]
+
+
+def find_duplicate(data_dir, receipt_id, receipt):
+    """Той самий чек, сфотографований удруге: збігаються дата й сума, а фото інше."""
+    totals = {}
+    for row in read_rows(Path(data_dir) / "ledger.csv"):
+        key = (row["receipt_id"], row["date"])
+        totals[key] = totals.get(key, 0.0) + (to_number(row["sum"]) or 0.0)
+    for (other, date), total in totals.items():
+        if other != receipt_id and date and date == receipt["date"] and receipt["total"] is not None:
+            if abs(total - receipt["total"]) <= TOTAL_TOLERANCE:
+                return other
+    return None
 
 
 def name_key(name):

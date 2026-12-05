@@ -14,23 +14,25 @@ from pathlib import Path
 import gradio as gr
 import pandas as pd
 
+from image_prep import cropped
 from receipts import (
     CATEGORIES,
     CategoryMemory,
     count_edits,
+    find_duplicate,
     log_run,
     normalize_date,
-    parse_output,
     read_rows,
     receipt_warnings,
+    recognize,
     row_warning,
     save_receipt,
     to_number,
     total_matches,
 )
 
-COLUMNS = ["Назва", "К-сть", "Сума, грн", "Категорія", "Увага"]
-CHART_COLUMNS = ["Категорія", "Сума, грн"]
+COLUMNS = ["Назва", "К-сть", "Сума, €", "Категорія", "Увага"]
+CHART_COLUMNS = ["Категорія", "Сума, €"]
 
 
 def items_to_frame(items):
@@ -79,14 +81,14 @@ def frame_to_items(frame):
 
 def check_text(frame, total_text):
     """Живий результат перевірки: чи сходиться сума рядків із сумою чека."""
-    amounts = [to_number(value) or 0.0 for value in frame.fillna("")["Сума, грн"]]
+    amounts = [to_number(value) or 0.0 for value in frame.fillna("")["Сума, €"]]
     total = to_number(total_text)
     if total is None:
-        return f"Сума рядків: **{sum(amounts):.2f}** грн. Впишіть суму чека, щоб перевірити."
+        return f"Сума рядків: **{sum(amounts):.2f}** €. Впишіть суму чека, щоб перевірити."
     difference = sum(amounts) - total
     if total_matches([{"sum": value} for value in amounts], total):
-        return f"✅ Сума рядків **{sum(amounts):.2f}** грн збігається з сумою чека."
-    return f"⚠️ Сума рядків **{sum(amounts):.2f}** грн, різниця з чеком **{difference:+.2f}** грн."
+        return f"✅ Сума рядків **{sum(amounts):.2f}** € збігається з сумою чека."
+    return f"⚠️ Сума рядків **{sum(amounts):.2f}** €, різниця з чеком **{difference:+.2f}** €."
 
 
 def summary(data_dir):
@@ -109,7 +111,7 @@ def summary(data_dir):
     chart.columns = CHART_COLUMNS
     text = (
         f"Чеків: **{data['receipt_id'].nunique()}**, позицій: **{len(data)}**, "
-        f"разом **{data['sum'].sum():.2f}** грн."
+        f"разом **{data['sum'].sum():.2f}** €."
     )
     return text, pivot, chart
 
@@ -119,9 +121,9 @@ def build_app(extractor, data_dir):
     data_dir.mkdir(parents=True, exist_ok=True)
     memory = CategoryMemory(data_dir / "category_memory.json")
 
-    def recognize(path):
+    def read_photo(path):
         if not path:
-            return None, "", "", "", items_to_frame([]), ""
+            return None, "", "", "", items_to_frame([]), "", None
         started = time.time()
         context = {
             "receipt_id": hashlib.sha1(Path(path).read_bytes()).hexdigest()[:12],
@@ -133,11 +135,8 @@ def build_app(extractor, data_dir):
             "total_ok": False,
         }
         try:
-            answer, context["model_seconds"] = extractor(path)
-            receipt = parse_output(answer)
-        except ValueError as error:
-            message = f"❌ Не вдалося розібрати відповідь: {error}. Спробуйте чіткіше фото або заповніть таблицю вручну."
-            return context, "", "", "", items_to_frame([]), message
+            view = cropped(path)  # великий чек замість кадру з тканиною навколо
+            receipt, _, context["model_seconds"], error = recognize(extractor, path)
         except Exception as error:  # модель не має «ронити» інтерфейс
             if "out of memory" in str(error).lower():
                 import torch
@@ -146,7 +145,10 @@ def build_app(extractor, data_dir):
                 message = "❌ Не вистачило памʼяті GPU. Спробуйте ще раз або перезапустіть середовище."
             else:
                 message = f"❌ Помилка моделі ({type(error).__name__}). Таблицю можна заповнити вручну."
-            return context, "", "", "", items_to_frame([]), message
+            return context, "", "", "", items_to_frame([]), message, path
+        if receipt is None:
+            message = f"❌ Не вдалося розібрати відповідь: {error}. Спробуйте чіткіше фото або заповніть таблицю вручну."
+            return context, "", "", "", items_to_frame([]), message, view
 
         memory.apply(receipt["items"])
         context["items"] = receipt["items"]
@@ -154,10 +156,12 @@ def build_app(extractor, data_dir):
         context["total_ok"] = total_matches(receipt["items"], receipt["total"])
         total = "" if receipt["total"] is None else f'{receipt["total"]:.2f}'
         warnings = receipt_warnings(receipt)
+        if find_duplicate(data_dir, context["receipt_id"], receipt):
+            warnings.append("Чек із такою датою й сумою вже збережено: перевірте, чи це не друге фото того самого.")
         message = f"Розпізнано {len(receipt['items'])} позицій за {context['model_seconds']:.0f} с. Звірте з фото."
         if warnings:
             message += "\n\n" + "\n".join(f"- ⚠️ {warning}" for warning in warnings)
-        return context, receipt["date"], receipt["store"], total, items_to_frame(receipt["items"]), message
+        return context, receipt["date"], receipt["store"], total, items_to_frame(receipt["items"]), message, view
 
     def save(context, date, store, total_text, frame):
         if not context:
@@ -213,7 +217,7 @@ def build_app(extractor, data_dir):
                     with gr.Row():
                         date = gr.Textbox(label="Дата")
                         store = gr.Textbox(label="Магазин")
-                        total = gr.Textbox(label="Сума чека, грн")
+                        total = gr.Textbox(label="Сума чека, €")
                     table = gr.Dataframe(
                         value=items_to_frame([]),
                         headers=COLUMNS,
@@ -233,14 +237,14 @@ def build_app(extractor, data_dir):
                     )
         with gr.Tab("Мої витрати") as report_tab:
             totals = gr.Markdown()
-            pivot = gr.Dataframe(label="Категорії по місяцях, грн", interactive=False)
+            pivot = gr.Dataframe(label="Категорії по місяцях, €", interactive=False)
             chart = gr.BarPlot(
                 x=CHART_COLUMNS[0], y=CHART_COLUMNS[1], title="Витрати за категоріями",
                 x_label_angle=-35, height=420, sort="-y", y_lim=[0, None],
             )
             download = gr.DownloadButton("Завантажити ledger.csv")
 
-        photo.upload(recognize, photo, [context, date, store, total, table, status]).then(
+        photo.upload(read_photo, photo, [context, date, store, total, table, status, photo]).then(
             lambda: "", None, saved
         )
         for component in (table, total):
@@ -260,10 +264,10 @@ class MockExtractor:
 
     name = "mock"
 
-    def __call__(self, path):
+    def __call__(self, path, flip=False):
         time.sleep(1)
         answer = {
-            "store": "Тестовий магазин",
+            "store": "Testmarkt",
             "date": "2026-01-15",
             "total": 118.40,
             "items": [
