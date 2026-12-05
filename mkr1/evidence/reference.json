@@ -1,0 +1,342 @@
+{
+ "photo_18_2026-12-05_23-04-14.jpg": {
+  "store": "Penny",
+  "date": "2026-10-30",
+  "total": 3.83,
+  "items": [
+   {
+    "name": "HAEHNCHENGEWUERZ",
+    "qty": 1,
+    "sum": 0.85,
+    "category": "Бакалія та соуси"
+   },
+   {
+    "name": "SWEET PAPRIKA",
+    "qty": 2,
+    "sum": 2.98,
+    "category": "Овочі та фрукти"
+   }
+  ]
+ },
+ "photo_3_2026-12-05_23-04-14.jpg": {
+  "store": "Aldi Süd",
+  "date": "2026-10-28",
+  "total": 11.41,
+  "items": [
+   {
+    "name": "Bio Reis 1kg",
+    "qty": 1,
+    "sum": 2.35,
+    "category": "Бакалія та соуси"
+   },
+   {
+    "name": "Tortilla Chips",
+    "qty": 1,
+    "sum": 1.19,
+    "category": "Солодощі та снеки"
+   },
+   {
+    "name": "Bio Gemüsepfanne",
+    "qty": 1,
+    "sum": 2.49,
+    "category": "Готова їжа та заморожене"
+   },
+   {
+    "name": "Sonntagsbrötchen",
+    "qty": 1,
+    "sum": 1.19,
+    "category": "Хліб та випічка"
+   },
+   {
+    "name": "Eier Bodenh. 18er",
+    "qty": 1,
+    "sum": 4.19,
+    "category": "Молочне та яйця"
+   }
+  ]
+ },
+ "photo_1_2026-12-05_23-04-14.jpg": {
+  "store": "Aldi Süd",
+  "date": "2026-10-21",
+  "total": 2.08,
+  "items": [
+   {
+    "name": "Weizen-Sandwich",
+    "qty": 1,
+    "sum": 1.19,
+    "category": "Хліб та випічка"
+   },
+   {
+    "name": "Grüner Tee",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "Напої"
+   }
+  ]
+ },
+ "photo_16_2026-12-05_23-04-14.jpg": {
+  "store": "Kaufland",
+  "date": "2026-10-30",
+  "total": 37.55,
+  "items": [
+   {
+    "name": "UWU Kiara",
+    "qty": 1,
+    "sum": 2.49,
+    "category": "Напої"
+   },
+   {
+    "name": "Pfandartikel",
+    "qty": 1,
+    "sum": 0.25,
+    "category": "Застава за тару (Pfand)"
+   },
+   {
+    "name": "UWU Asuka",
+    "qty": 1,
+    "sum": 2.49,
+    "category": "Напої"
+   },
+   {
+    "name": "Pfandartikel",
+    "qty": 1,
+    "sum": 0.25,
+    "category": "Застава за тару (Pfand)"
+   },
+   {
+    "name": "UWU Raora",
+    "qty": 1,
+    "sum": 2.49,
+    "category": "Напої"
+   },
+   {
+    "name": "Pfandartikel",
+    "qty": 1,
+    "sum": 0.25,
+    "category": "Застава за тару (Pfand)"
+   },
+   {
+    "name": "Leergut Getränke",
+    "qty": 1,
+    "sum": -0.83,
+    "category": "Застава за тару (Pfand)"
+   },
+   {
+    "name": "Händl.Curry Sauce",
+    "qty": 1,
+    "sum": 1.49,
+    "category": "Бакалія та соуси"
+   },
+   {
+    "name": "Jac.Gold Instant",
+    "qty": 1,
+    "sum": 6.99,
+    "category": "Напої"
+   },
+   {
+    "name": "Kabanossi Käse",
+    "qty": 1,
+    "sum": 1.25,
+    "category": "М'ясо та риба"
+   },
+   {
+    "name": "Nutella 750g",
+    "qty": 1,
+    "sum": 4.63,
+    "category": "Солодощі та снеки"
+   },
+   {
+    "name": "KLC Geschirr Tabs",
+    "qty": 1,
+    "sum": 2.69,
+    "category": "Побут і гігієна"
+   },
+   {
+    "name": "S-Hackfleisch",
+    "qty": 2,
+    "sum": 3.78,
+    "category": "М'ясо та риба"
+   },
+   {
+    "name": "Kfree.H-Milch",
+    "qty": 1,
+    "sum": 1.09,
+    "category": "Молочне та яйця"
+   },
+   {
+    "name": "LK-Spitz.Reis parb",
+    "qty": 1,
+    "sum": 8.24,
+    "category": "Бакалія та соуси"
+   }
+  ]
+ },
+ "photo_6_2026-12-05_23-04-14.jpg": {
+  "store": "Aldi Süd",
+  "date": "2026-10-30",
+  "total": 4.13,
+  "items": [
+   {
+    "name": "Buttertoast",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "Хліб та випічка"
+   },
+   {
+    "name": "Miwa med. 6x1,5l",
+    "qty": 1,
+    "sum": 1.74,
+    "category": "Напої"
+   },
+   {
+    "name": "Pfand",
+    "qty": 6,
+    "sum": 1.5,
+    "category": "Застава за тару (Pfand)"
+   }
+  ]
+ },
+ "photo_12_2026-12-05_23-04-14.jpg": {
+  "store": "Kaufland",
+  "date": "2026-10-26",
+  "total": 13.88,
+  "items": [
+   {
+    "name": "Mehrwegtasche",
+    "qty": 1,
+    "sum": 0.59,
+    "category": "Інше"
+   },
+   {
+    "name": "XXL S.-Hackfleisch",
+    "qty": 1,
+    "sum": 3.78,
+    "category": "М'ясо та риба"
+   },
+   {
+    "name": "Tacosauce hot",
+    "qty": 1,
+    "sum": 2.29,
+    "category": "Бакалія та соуси"
+   },
+   {
+    "name": "Zwiebelgemüse 750g",
+    "qty": 1,
+    "sum": 1.79,
+    "category": "Овочі та фрукти"
+   },
+   {
+    "name": "KVeg.Scheibenkäse",
+    "qty": 1,
+    "sum": 0.99,
+    "category": "Молочне та яйця"
+   },
+   {
+    "name": "KBio Tom.mark 200g",
+    "qty": 1,
+    "sum": 0.76,
+    "category": "Бакалія та соуси"
+   },
+   {
+    "name": "K.Lyoner",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "М'ясо та риба"
+   },
+   {
+    "name": "Latte Macchiato",
+    "qty": 1,
+    "sum": 2.79,
+    "category": "Напої"
+   }
+  ]
+ },
+ "photo_10_2026-12-05_23-04-14.jpg": {
+  "store": "Aldi Süd",
+  "date": "2026-10-17",
+  "total": 0.89,
+  "items": [
+   {
+    "name": "Grüner Tee",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "Напої"
+   }
+  ]
+ },
+ "photo_19_2026-12-05_23-04-14.jpg": {
+  "store": "Penny",
+  "date": "2026-10-30",
+  "total": 1.74,
+  "items": [
+   {
+    "name": "MONSTER STRAWB.",
+    "qty": 1,
+    "sum": 1.49,
+    "category": "Напої"
+   },
+   {
+    "name": "PFAND 0,25 EURO",
+    "qty": 1,
+    "sum": 0.25,
+    "category": "Застава за тару (Pfand)"
+   }
+  ]
+ },
+ "photo_15_2026-12-05_23-04-14.jpg": {
+  "store": "Aldi Süd",
+  "date": "2026-10-13",
+  "total": 1.88,
+  "items": [
+   {
+    "name": "Basilikum/ Oregano",
+    "qty": 1,
+    "sum": 0.99,
+    "category": "Бакалія та соуси"
+   },
+   {
+    "name": "Buttertoast",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "Хліб та випічка"
+   }
+  ]
+ },
+ "photo_21_2026-12-05_23-04-14.jpg": {
+  "store": "Aldi Süd",
+  "date": "2026-10-14",
+  "total": 3.87,
+  "items": [
+   {
+    "name": "Doppelkeks",
+    "qty": 1,
+    "sum": 1.69,
+    "category": "Солодощі та снеки"
+   },
+   {
+    "name": "Schinken-Lyoner",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "М'ясо та риба"
+   },
+   {
+    "name": "Gouda jung",
+    "qty": 1,
+    "sum": 1.65,
+    "category": "Молочне та яйця"
+   },
+   {
+    "name": "Buttertoast",
+    "qty": 1,
+    "sum": 0.89,
+    "category": "Хліб та випічка"
+   },
+   {
+    "name": "Eigenmarke: Pfand",
+    "qty": 1,
+    "sum": -1.25,
+    "category": "Застава за тару (Pfand)"
+   }
+  ]
+ }
+}
