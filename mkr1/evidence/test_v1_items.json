@@ -1,0 +1,242 @@
+{
+ "photo_10_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "Grüner Tee",
+   "sum": 0.89,
+   "category": "Напої"
+  }
+ ],
+ "photo_12_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "Mehrwegtasche",
+   "sum": 0.59,
+   "category": "Застава за тару (Pfand)"
+  },
+  {
+   "name": "XXL S.-Hackfleisch",
+   "sum": 3.78,
+   "category": "М'ясо та риба"
+  },
+  {
+   "name": "Tacosauce hot",
+   "sum": 2.29,
+   "category": "Бакалія та соуси"
+  },
+  {
+   "name": "Zwiebelgemüse 750g",
+   "sum": 1.79,
+   "category": "Овочі та фрукти"
+  },
+  {
+   "name": "KVeg.Scheibenkäse",
+   "sum": 0.99,
+   "category": "Молочне та яйця"
+  },
+  {
+   "name": "KBio Tom.mark 200g",
+   "sum": 0.76,
+   "category": "Овочі та фрукти"
+  },
+  {
+   "name": "K.Lyoner",
+   "sum": 0.89,
+   "category": "М'ясо та риба"
+  },
+  {
+   "name": "Latte Macchiato",
+   "sum": 2.79,
+   "category": "Напої"
+  }
+ ],
+ "photo_15_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "Basilikum/Oregano",
+   "sum": 0.99,
+   "category": "Інше"
+  },
+  {
+   "name": "Buttertoast",
+   "sum": 0.89,
+   "category": "Інше"
+  }
+ ],
+ "photo_16_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "UWU Kiara",
+   "sum": 2.49,
+   "category": "Інше"
+  },
+  {
+   "name": "Pfandartikel",
+   "sum": 0.25,
+   "category": "Застава за тару (Pfand)"
+  },
+  {
+   "name": "UWU Asuka",
+   "sum": 2.49,
+   "category": "Інше"
+  },
+  {
+   "name": "Pfandartikel",
+   "sum": 0.25,
+   "category": "Застава за тару (Pfand)"
+  },
+  {
+   "name": "UWU Raora",
+   "sum": 2.49,
+   "category": "Інше"
+  },
+  {
+   "name": "Pfandartikel",
+   "sum": 0.25,
+   "category": "Застава за тару (Pfand)"
+  },
+  {
+   "name": "Leergut Getränke",
+   "sum": 1.49,
+   "category": "Напої"
+  },
+  {
+   "name": "Händl.Curry Sauce",
+   "sum": 6.99,
+   "category": "Бакалія та соуси"
+  },
+  {
+   "name": "Jac.Gold Instant",
+   "sum": 1.25,
+   "category": "Бакалія та соуси"
+  },
+  {
+   "name": "Kabanossi Käse",
+   "sum": 4.63,
+   "category": "Інше"
+  },
+  {
+   "name": "Nutella 750g",
+   "sum": 2.69,
+   "category": "Солодощі та снеки"
+  },
+  {
+   "name": "KLC Geschirr Tabs",
+   "sum": 3.78,
+   "category": "Побут і гігієна"
+  },
+  {
+   "name": "S-Hackfleisch",
+   "sum": 1.09,
+   "category": "М'ясо та риба"
+  },
+  {
+   "name": "Kfree.H-Milch",
+   "sum": 8.24,
+   "category": "Молочне та яйця"
+  },
+  {
+   "name": "LK-Spitz.Reis",
+   "sum": 8.24,
+   "category": "Інше"
+  }
+ ],
+ "photo_18_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "HAEHNCHENG EWUERZ SWEET PAPRIKA",
+   "sum": 2.98,
+   "category": "Інше"
+  }
+ ],
+ "photo_19_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "MONSTER STRAWB.",
+   "sum": 1.49,
+   "category": "Напої"
+  },
+  {
+   "name": "PFAND 0,25 EURO",
+   "sum": 0.25,
+   "category": "Застава за тару (Pfand)"
+  }
+ ],
+ "photo_1_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "Weizen-Sandwich",
+   "sum": 1.19,
+   "category": "Хліб та випічка"
+  },
+  {
+   "name": "Grüner Tee",
+   "sum": 0.89,
+   "category": "Напої"
+  }
+ ],
+ "photo_21_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "583076 Doppelekeks",
+   "sum": 1.69,
+   "category": "Солодощі та снеки"
+  },
+  {
+   "name": "202990 Schinken-Lyoner",
+   "sum": 0.89,
+   "category": "М'ясо та риба"
+  },
+  {
+   "name": "449460 Gouda Jung",
+   "sum": 1.65,
+   "category": "Молочне та яйця"
+  },
+  {
+   "name": "187012 Buttertoast",
+   "sum": 0.89,
+   "category": "Хліб та випічка"
+  },
+  {
+   "name": "Pfand",
+   "sum": -1.25,
+   "category": "Застава за тару (Pfand)"
+  }
+ ],
+ "photo_3_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "Bio Reis 1kg",
+   "sum": 2.35,
+   "category": "Бакалія та соуси"
+  },
+  {
+   "name": "Tortilla Chips",
+   "sum": 1.19,
+   "category": "Солодощі та снеки"
+  },
+  {
+   "name": "Bio Gemüsepfanne",
+   "sum": 2.49,
+   "category": "Овочі та фрукти"
+  },
+  {
+   "name": "Sonntagsbrötchen",
+   "sum": 1.19,
+   "category": "Хліб та випічка"
+  },
+  {
+   "name": "Eier Bodenh. 18er",
+   "sum": 4.19,
+   "category": "Молочне та яйця"
+  }
+ ],
+ "photo_6_2026-12-05_23-04-14.jpg": [
+  {
+   "name": "Buttertoast",
+   "sum": 0.89,
+   "category": "Хліб та випічка"
+  },
+  {
+   "name": "Miwa med.",
+   "sum": 1.74,
+   "category": "Бакалія та соуси"
+  },
+  {
+   "name": "Pfand",
+   "sum": 1.5,
+   "category": "Застава за тару (Pfand)"
+  }
+ ]
+}
