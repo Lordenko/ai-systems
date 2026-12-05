@@ -23,6 +23,7 @@ from receipts import (
     find_duplicate,
     log_run,
     match_by_sum,
+    match_items,
     normalize_date,
     parse_output,
     recognize,
@@ -195,3 +196,15 @@ def test_mismatches_lists_both_sides():
     reference = {"a.jpg": {"items": [item("Молоко", 75.0), item("Хліб", 28.9), item("Банани", 14.5)]}}
     table = mismatches(predictions, reference)
     assert sorted(table["сума"]) == [14.5, 34.5]
+
+
+def test_shifted_prices_are_not_counted_as_correct():
+    reference = [item("Curry Sauce", 1.49), item("Instant Kaffee", 6.99), item("Kabanossi", 1.25)]
+    shifted = [item("Leergut", 1.49), item("Curry Sauce", 6.99), item("Instant Kaffee", 1.25)]
+    assert len(match_by_sum(shifted, reference)) == 3
+    assert match_items(shifted, reference) == []
+
+
+def test_article_number_is_removed_from_name():
+    receipt = parse_output('{"items": [{"name": "583076 Doppelkeks", "sum": 1.69}]}')
+    assert receipt["items"][0]["name"] == "Doppelkeks"

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from receipts import match_by_sum, read_rows, recognize, to_number, total_matches
+from receipts import match_by_sum, match_items, read_rows, recognize, to_number, total_matches
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 
@@ -53,13 +53,14 @@ def score(predictions, reference):
         ref_items = [
             {**item, "sum": to_number(item["sum"])} for item in truth["items"]
         ]
-        pairs = match_by_sum(receipt["items"], ref_items)
+        pairs = match_items(receipt["items"], ref_items)
         rows.append(
             {
                 "файл": name,
                 "позицій_еталон": len(ref_items),
                 "позицій_модель": len(receipt["items"]),
-                "збіглися_за_сумою": len(pairs),
+                "сума_знайдена": len(match_by_sum(receipt["items"], ref_items)),
+                "вірні_назва_й_сума": len(pairs),
                 "категорія_збіглася": sum(
                     receipt["items"][i]["category"] == ref_items[j]["category"] for i, j in pairs
                 ),
@@ -75,10 +76,12 @@ def score(predictions, reference):
 def aggregate(table):
     """Зведені метрики по всіх чеках таблиці score()."""
     reference, predicted = table["позицій_еталон"].sum(), table["позицій_модель"].sum()
-    matched = table["збіглися_за_сумою"].sum()
+    matched = table["вірні_назва_й_сума"].sum()
+    sums = table["сума_знайдена"].sum()
     return {
         "чеків": len(table),
         "позицій в еталоні": int(reference),
+        "суми знайдено (без звірки назв)": round(sums / reference, 3),
         "повнота (recall) позицій": round(matched / reference, 3),
         "точність (precision) позицій": round(matched / predicted, 3) if predicted else 0.0,
         "категорії збіглися": round(table["категорія_збіглася"].sum() / matched, 3) if matched else 0.0,
@@ -177,7 +180,7 @@ def mismatches(predictions, reference):
             continue
         receipt = predictions[name]["receipt"] or {"items": []}
         ref_items = [{**item, "sum": to_number(item["sum"])} for item in truth["items"]]
-        pairs = match_by_sum(receipt["items"], ref_items)
+        pairs = match_items(receipt["items"], ref_items)
         matched_pred, matched_ref = {i for i, _ in pairs}, {j for _, j in pairs}
         rows += [
             {"файл": name, "звідки": "модель", "назва": item["name"], "сума": item["sum"]}

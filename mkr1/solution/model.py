@@ -6,7 +6,7 @@ from image_prep import cropped, prepare
 from receipts import PROMPT
 
 DEFAULT_MODEL = "Qwen/Qwen3-VL-8B-Instruct"
-MAX_PIXELS = 2_000_000
+MAX_PIXELS = 3_000_000  # за 2 Мп на зімʼятому чеку суми зʼїжджали на сусідні назви
 MAX_NEW_TOKENS = 3000
 MAX_SECONDS = 180
 

@@ -18,6 +18,23 @@ TOTAL_TOLERANCE = 0.005  # у Німеччині чеки не округлюю�
 LINE_TOLERANCE = 0.05
 DEPOSIT = next(category for category in CATEGORIES if "Pfand" in category)
 
+# що належить до кожної категорії: без пояснень модель вагалася навіть щодо тостового хліба
+CATEGORY_HINTS = [
+    "молоко, сир, йогурт, масло, яйця",
+    "мʼясо, фарш, ковбаси, шинка, риба",
+    "свіжі овочі й фрукти",
+    "хліб, тостовий хліб, булочки",
+    "рис, крупи, макарони, спеції та трави, соуси, томатна паста, консерви",
+    "печиво, шоколад, солодкі пасти, чипси",
+    "вода, соки, лимонади, енергетики, чай, кава та кавові напої",
+    "пиво, вино, міцні напої, сигарети",
+    "готові страви, піца, заморожені овочеві суміші й напівфабрикати",
+    "мийні засоби, таблетки для посудомийки, папір, косметика",
+    "лише рядки Pfand і Leergut",
+    "сумки й пакети та все, що не підходить вище",
+]
+assert len(CATEGORY_HINTS) == len(CATEGORIES)
+
 PROMPT = """На фото — касовий чек із магазину в Німеччині, суми в євро. Перепиши з нього дані.
 
 Поверни лише JSON без пояснень:
@@ -30,11 +47,15 @@ PROMPT = """На фото — касовий чек із магазину в Н�
 - qty — кількість або вага в кг; price — ціна за одиницю. Рядок «2 Stk x 1,69», «6 x» чи «2 * 1,89» — це кількість і ціна сусіднього товару, а не окремий товар.
 - sum — вартість рядка, як надрукована в правому стовпці, разом зі знаком.
 - Pfand (застава за тару) — окрема позиція. Leergut і повернення тари мають відʼємну суму.
+- Кожна сума належить назві на тому самому рядку. На зімʼятому чи нахиленому чеку не зсувай суми на сусідні назви: спершу знайди пару «назва — сума», тоді переходь далі.
 - discount — знижка саме на цю позицію додатним числом, 0 якщо її немає. Рядок «Rabatt» не є товаром: це знижка на товар над ним.
 - total — сума до сплати (SUMME, Zu zahlen, ALDI PREIS). Це не податки (Netto, MwSt, Brutto) і не дані картки.
 - date — дата покупки; у чеку вона у форматі ДД.ММ.РР.
 - Якщо чогось не видно, постав null. Числа пиши з крапкою.
-- category — одна з: """ + "; ".join(CATEGORIES) + "."
+- category — назва однієї з категорій, дослівно:
+""" + "\n".join(
+    f"  {category} — {hint}" for category, hint in zip(CATEGORIES, CATEGORY_HINTS)
+)
 
 
 def to_number(value):
@@ -100,7 +121,8 @@ def parse_output(text):
     for raw in data["items"]:
         if not isinstance(raw, dict):
             continue
-        name = str(raw.get("name") or "").strip()
+        # артикул на початку назви (Aldi) нічого не означає для покупця
+        name = re.sub(r"^\d{5,}\s+", "", str(raw.get("name") or "").strip())
         line = to_number(raw.get("sum"))
         discount = abs(to_number(raw.get("discount")) or 0.0)
         qty = to_number(raw.get("qty"))
@@ -236,6 +258,23 @@ def match_by_sum(predicted, reference):
             used_pred.add(i)
             used_ref.add(j)
     return pairs
+
+
+def same_product(first, second):
+    """Чи це назва того самого товару: схожа або одна є частиною іншої."""
+    first, second = name_key(first), name_key(second)
+    return bool(first and second) and (
+        first in second or second in first or similarity(first, second) >= 0.6
+    )
+
+
+def match_items(predicted, reference):
+    """Пари позицій, де збігаються і сума, і назва: сума сама по собі не ловить зсув рядків."""
+    return [
+        (i, j)
+        for i, j in match_by_sum(predicted, reference)
+        if same_product(predicted[i]["name"], reference[j]["name"])
+    ]
 
 
 def _same(first, second):
