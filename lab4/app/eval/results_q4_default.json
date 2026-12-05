@@ -1,0 +1,136 @@
+{
+  "totals": {
+    "model": "qwen3:4b-instruct-2507-q4_K_M",
+    "label": "q4_default",
+    "cards": 35,
+    "requested": 38,
+    "grounded": 34,
+    "factsCovered": 33,
+    "factsTotal": 39,
+    "seconds": 221.2,
+    "tokens": 3935,
+    "errors": 0
+  },
+  "rows": [
+    {
+      "id": 1,
+      "title": "Мережі: TCP і UDP",
+      "requested": 4,
+      "cards": 4,
+      "grounded": 4,
+      "factsCovered": 4,
+      "factsTotal": 5,
+      "seconds": 21.1,
+      "tokens": 379,
+      "error": ""
+    },
+    {
+      "id": 2,
+      "title": "Бази даних: нормальні форми",
+      "requested": 3,
+      "cards": 3,
+      "grounded": 3,
+      "factsCovered": 3,
+      "factsTotal": 3,
+      "seconds": 23.1,
+      "tokens": 415,
+      "error": ""
+    },
+    {
+      "id": 3,
+      "title": "Операційні системи: взаємне блокування",
+      "requested": 5,
+      "cards": 3,
+      "grounded": 3,
+      "factsCovered": 3,
+      "factsTotal": 4,
+      "seconds": 24.6,
+      "tokens": 431,
+      "error": ""
+    },
+    {
+      "id": 4,
+      "title": "Алгоритми: числа й складність",
+      "requested": 4,
+      "cards": 4,
+      "grounded": 4,
+      "factsCovered": 4,
+      "factsTotal": 4,
+      "seconds": 30.8,
+      "tokens": 547,
+      "error": ""
+    },
+    {
+      "id": 5,
+      "title": "Історія обчислювальної техніки",
+      "requested": 4,
+      "cards": 4,
+      "grounded": 3,
+      "factsCovered": 4,
+      "factsTotal": 4,
+      "seconds": 30.1,
+      "tokens": 526,
+      "error": ""
+    },
+    {
+      "id": 6,
+      "title": "Англомовний конспект",
+      "requested": 3,
+      "cards": 3,
+      "grounded": 3,
+      "factsCovered": 3,
+      "factsTotal": 4,
+      "seconds": 12,
+      "tokens": 215,
+      "error": ""
+    },
+    {
+      "id": 7,
+      "title": "Код у конспекті",
+      "requested": 3,
+      "cards": 3,
+      "grounded": 3,
+      "factsCovered": 2,
+      "factsTotal": 4,
+      "seconds": 18.8,
+      "tokens": 339,
+      "error": ""
+    },
+    {
+      "id": 8,
+      "title": "Короткі тезисні нотатки",
+      "requested": 5,
+      "cards": 4,
+      "grounded": 4,
+      "factsCovered": 4,
+      "factsTotal": 4,
+      "seconds": 17.6,
+      "tokens": 315,
+      "error": ""
+    },
+    {
+      "id": 9,
+      "title": "Суржик і помилки набору",
+      "requested": 3,
+      "cards": 3,
+      "grounded": 3,
+      "factsCovered": 2,
+      "factsTotal": 3,
+      "seconds": 15.5,
+      "tokens": 280,
+      "error": ""
+    },
+    {
+      "id": 10,
+      "title": "Машинне навчання: перенавчання",
+      "requested": 4,
+      "cards": 4,
+      "grounded": 4,
+      "factsCovered": 4,
+      "factsTotal": 4,
+      "seconds": 27.6,
+      "tokens": 488,
+      "error": ""
+    }
+  ]
+}
